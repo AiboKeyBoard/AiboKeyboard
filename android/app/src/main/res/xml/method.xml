@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.aibokey.keyboard.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype
+        android:imeSubtypeLocale="en_US"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_en" />
+    <subtype
+        android:imeSubtypeLocale="si_LK"
+        android:imeSubtypeMode="keyboard"
+        android:label="@string/subtype_si" />
+</input-method>

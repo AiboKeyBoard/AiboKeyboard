@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#4B8CFF</color>
+
+    <!-- Soft floating toolbar + bubble keys (AIbokey). -->
+    <color name="kb_background">#EEF1F6</color>
+    <color name="kb_key">#FFFFFF</color>
+    <color name="kb_key_modifier">#F3F5F9</color>
+    <color name="kb_key_pressed">#D8DEE8</color>
+    <color name="kb_key_text">#2A2F38</color>
+    <color name="kb_key_shadow">#14000000</color>
+    <color name="kb_accent">#4B8CFF</color>
+    <color name="kb_accent_soft">#E8F0FF</color>
+    <color name="kb_on_accent">#FFFFFF</color>
+    <color name="kb_on_accent_soft">#4B8CFF</color>
+    <color name="kb_toolbar">#EEF1F6</color>
+    <color name="kb_panel">#FFFFFF</color>
+    <color name="kb_secondary_text">#7A8290</color>
+    <color name="kb_error">#B3261E</color>
+    <color name="kb_warning_bg">#FFF4D6</color>
+</resources>

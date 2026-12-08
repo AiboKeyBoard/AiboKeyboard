@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Accessibility actions on a key: type one of its long-press letters. -->
+    <item name="kb_variant_action_1" type="id" />
+    <item name="kb_variant_action_2" type="id" />
+    <item name="kb_variant_action_3" type="id" />
+    <item name="kb_variant_action_4" type="id" />
+    <item name="kb_variant_action_5" type="id" />
+    <item name="kb_variant_action_6" type="id" />
+</resources>
