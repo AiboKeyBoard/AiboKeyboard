@@ -43,6 +43,21 @@ def test_segments_keep_ids_and_order(client, router):
     }
 
 
+def test_sinhala_screen_translation_preserves_slang_context(client, router):
+    route = router.post(DEEPSEEK_URL).mock(side_effect=batch_reply)
+    segments = [{"id": "m1", "text": "lamo"}, {"id": "m2", "text": "zapped out"}]
+
+    response = post(client, segments, source_language="auto", target_language="si")
+
+    assert response.status_code == 200
+    system, user = json.loads(route.calls.last.request.content)["messages"]
+    assert "texting abbreviations and obvious misspellings in context" in system["content"]
+    assert "පුකෙනුත් හිනා යනවා" in system["content"]
+    assert json.loads(user["content"])["segments"] == [
+        {"id": "u0", "text": "lamo"}, {"id": "u1", "text": "zapped out"},
+    ]
+
+
 def test_duplicate_texts_are_translated_once(client, router):
     route = router.post(DEEPSEEK_URL).mock(side_effect=batch_reply)
 

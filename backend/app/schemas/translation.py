@@ -31,7 +31,7 @@ class TranslationRequest(_Strict):
     target_language: str = Field(pattern=LANGUAGE_CODE_PATTERN, examples=["en"])
     mode: TranslationMode = "natural"
     politeness: Politeness | None = Field(
-        default=None, description="Optional register hint for languages with formality distinctions (e.g. ja, ko)."
+        default=None, description="Target register override, independent of mode. When omitted, match the source tone."
     )
 
 

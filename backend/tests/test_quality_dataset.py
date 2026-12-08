@@ -8,7 +8,7 @@ CODES = {lang.code for lang in LLM_LANGUAGES}
 
 REQUIRED_CATEGORIES = {
     "sinhala_script", "singlish", "english", "japanese", "tamil", "spanish", "code_switching", "informal",
-    "formal", "question", "idiom", "negation", "dates", "numbers_urls", "names", "medical",
+    "formal", "question", "idiom", "slang", "negation", "dates", "numbers_urls", "names", "medical",
 }
 
 

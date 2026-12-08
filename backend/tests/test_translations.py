@@ -1,8 +1,9 @@
 import json
 
 import httpx
+import pytest
 
-from tests.conftest import DEEPSEEK_URL, OPENROUTER_URL, auth_headers, completion, translation_content
+from tests.conftest import DEEPSEEK_URL, GEMINI_URL, OPENROUTER_URL, auth_headers, completion, translation_content
 
 SINHALA = "මම හෙට ඔයාව හමුවෙන්න එන්නම්."
 
@@ -59,7 +60,36 @@ def test_politeness_hint_is_forwarded(client, router):
     response = post(client, text="I'll visit tomorrow.", source_language="en", target_language="ja", politeness="polite")
 
     assert response.status_code == 200
-    assert "敬語" in json.loads(route.calls.last.request.content)["messages"][0]["content"]
+    prompt = json.loads(route.calls.last.request.content)["messages"][0]["content"]
+    assert "敬語" in prompt
+    assert "English chat to Sinhala examples" not in prompt
+
+
+@pytest.mark.parametrize(
+    "source,text,politeness,expected,other_register",
+    [
+        ("en", "zapped out", None, "පට්ට මහන්සියෙන් ඉන්නේ", "මුළුමනින්ම වෙහෙසට පත්වී ඉන්නේ"),
+        ("en", "zapped out", "polite", "මුළුමනින්ම වෙහෙසට පත්වී ඉන්නේ", "පට්ට මහන්සියෙන් ඉන්නේ"),
+        ("auto", "lamo", None, "පුකෙනුත් හිනා යනවා", "හොඳටම හිනා යනවා"),
+        ("auto", "LMAO", "polite", "හොඳටම හිනා යනවා", "පුකෙනුත් හිනා යනවා"),
+    ],
+)
+def test_sinhala_slang_prompt_uses_requested_register(client, router, source, text, politeness, expected, other_register):
+    route = router.post(DEEPSEEK_URL).mock(return_value=completion(translation_content(expected, "en")))
+    register = {} if politeness is None else {"politeness": politeness}
+
+    response = post(client, text=text, source_language=source, target_language="si", **register)
+
+    assert response.status_code == 200
+    assert response.json()["translated_text"] == expected
+    assert response.json()["detected_source_language"] == "en"
+    system, user = json.loads(route.calls.last.request.content)["messages"]
+    assert "Mode: NATURAL" in system["content"]
+    assert "texting abbreviations and obvious misspellings in context" in system["content"]
+    assert expected in system["content"]
+    assert other_register not in system["content"]
+    assert json.loads(user["content"]) == {"text": text}
+    assert route.call_count == 1
 
 
 def test_auto_detection_reports_detected_language(client, router):
@@ -278,6 +308,58 @@ def test_fallback_to_openrouter_when_deepseek_is_down(client_factory, router):
     assert "thinking" not in body
 
 
+def test_fallback_gemini_to_deepseek_then_openrouter(client_factory, router):
+    client = client_factory(
+        translation_providers=["gemini", "deepseek", "openrouter"],
+        provider_max_retries=0,
+    )
+    gemini = router.post(GEMINI_URL).mock(return_value=httpx.Response(503))
+    deepseek = router.post(DEEPSEEK_URL).mock(return_value=httpx.Response(503))
+    openrouter = router.post(OPENROUTER_URL).mock(return_value=completion(translation_content("Hello")))
+
+    response = post(client)
+
+    assert response.status_code == 200
+    assert response.json()["provider"] == "openrouter"
+    assert gemini.call_count == 1
+    assert deepseek.call_count == 1
+    assert openrouter.call_count == 1
+
+
+def test_gemini_is_primary_when_available(client_factory, router):
+    client = client_factory(translation_providers=["gemini", "deepseek", "openrouter"])
+    gemini = router.post(GEMINI_URL).mock(return_value=completion(translation_content("I'll come tomorrow.")))
+    deepseek = router.post(DEEPSEEK_URL).mock(return_value=completion(translation_content("Hello")))
+    openrouter = router.post(OPENROUTER_URL).mock(return_value=completion(translation_content("Hello")))
+
+    response = post(client)
+
+    assert response.status_code == 200
+    assert response.json()["provider"] == "gemini"
+    assert response.json()["translated_text"] == "I'll come tomorrow."
+    sent = json.loads(gemini.calls.last.request.content)
+    assert sent["model"] == "gemini-3.5-flash-lite"
+    assert sent["reasoning_effort"] == "minimal"
+    assert sent["response_format"] == {"type": "json_object"}
+    assert gemini.calls.last.request.headers["authorization"] == "Bearer test-gemini-key"
+    assert not deepseek.called
+    assert not openrouter.called
+
+
+def test_fallback_to_deepseek_when_gemini_is_down(client_factory, router):
+    client = client_factory(translation_providers=["gemini", "deepseek", "openrouter"], provider_max_retries=0)
+    router.post(GEMINI_URL).mock(return_value=httpx.Response(503))
+    deepseek = router.post(DEEPSEEK_URL).mock(return_value=completion(translation_content("Hello")))
+    openrouter = router.post(OPENROUTER_URL).mock(return_value=completion(translation_content("Hello")))
+
+    response = post(client)
+
+    assert response.status_code == 200
+    assert response.json()["provider"] == "deepseek"
+    assert deepseek.called
+    assert not openrouter.called
+
+
 def test_no_fallback_when_provider_rejects_the_text(client_factory, router):
     client = client_factory(translation_providers=["deepseek", "openrouter"])
     router.post(DEEPSEEK_URL).mock(return_value=httpx.Response(400))
@@ -292,6 +374,19 @@ def test_missing_credentials_skip_provider(client_factory, router):
     router.post(OPENROUTER_URL).mock(return_value=completion(translation_content("Hello")))
 
     assert post(client).json()["provider"] == "openrouter"
+
+
+def test_missing_gemini_key_skips_to_deepseek(client_factory, router):
+    client = client_factory(
+        translation_providers=["gemini", "deepseek", "openrouter"],
+        gemini_api_key=None,
+    )
+    deepseek = router.post(DEEPSEEK_URL).mock(return_value=completion(translation_content("Hello")))
+    openrouter = router.post(OPENROUTER_URL).mock(return_value=completion(translation_content("Hello")))
+
+    assert post(client).json()["provider"] == "deepseek"
+    assert deepseek.called
+    assert not openrouter.called
 
 
 def test_no_configured_provider_returns_503(client_factory):
