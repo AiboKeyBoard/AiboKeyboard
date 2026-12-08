@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/kb_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/kb_root_bg"
+    android:orientation="vertical"
+    android:paddingTop="6dp"
+    android:paddingBottom="4dp">
+
+    <!-- Toolbar: floating pills (languages, swap, mode, clipboard, settings), or word suggestions while typing; then Translate -->
+    <LinearLayout
+        android:id="@+id/kb_toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@android:color/transparent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/kb_tools"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/kb_lang_group_bg"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="4dp">
+
+            <TextView
+                android:id="@+id/kb_source"
+                style="@style/KbChip"
+                android:text="SI" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:paddingHorizontal="2dp"
+                android:text="/"
+                android:textColor="@color/kb_secondary_text"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/kb_target"
+                style="@style/KbChip"
+                android:text="EN" />
+
+            <ImageButton
+                android:id="@+id/kb_swap"
+                style="@style/KbIconButton.Inline"
+                android:contentDescription="@string/kb_swap"
+                android:src="@drawable/ic_swap" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/kb_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/kb_mode_pill"
+            android:clickable="true"
+            android:contentDescription="@string/kb_mode"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sparkles"
+                android:tint="@color/kb_on_accent_soft" />
+
+            <TextView
+                android:id="@+id/kb_mode_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:importantForAccessibility="no"
+                android:text="@string/kb_mode_natural"
+                android:textColor="@color/kb_on_accent_soft"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/kb_clipboard"
+            style="@style/KbIconButton"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="@string/kb_clipboard"
+            android:src="@drawable/ic_clipboard" />
+
+        <ImageButton
+            android:id="@+id/kb_settings"
+            style="@style/KbIconButton"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="@string/kb_settings"
+            android:src="@drawable/ic_settings" />
+        </LinearLayout>
+
+        <!-- Word suggestions: replace the tools while a word is being typed -->
+        <LinearLayout
+            android:id="@+id/kb_candidates"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/kb_show_tools"
+                style="@style/KbIconButton"
+                android:contentDescription="@string/kb_show_tools"
+                android:src="@drawable/ic_tools" />
+
+            <TextView
+                android:id="@+id/kb_candidate_0"
+                style="@style/KbCandidate" />
+
+            <View style="@style/KbCandidateDivider" />
+
+            <TextView
+                android:id="@+id/kb_candidate_1"
+                style="@style/KbCandidate" />
+
+            <View style="@style/KbCandidateDivider" />
+
+            <TextView
+                android:id="@+id/kb_candidate_2"
+                style="@style/KbCandidate" />
+        </LinearLayout>
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/kb_translate"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/kb_circle_accent"
+            android:clickable="true"
+            android:contentDescription="@string/kb_translate"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/kb_translate_icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sparkles"
+                android:tint="@color/kb_on_accent" />
+
+            <TextView
+                android:id="@+id/kb_translate_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:text="@string/kb_translate"
+                android:textColor="@color/kb_on_accent"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Translation panel -->
+    <LinearLayout
+        android:id="@+id/kb_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/kb_panel_bg"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ProgressBar
+                android:id="@+id/kb_progress"
+                style="?android:attr/progressBarStyleSmall"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="8dp"
+                android:indeterminateTint="@color/kb_accent"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/kb_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/kb_secondary_text"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/kb_result"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:maxLines="4"
+            android:scrollbars="vertical"
+            android:textColor="@color/kb_key_text"
+            android:textIsSelectable="false"
+            android:textSize="17sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/kb_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@color/kb_warning_bg"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/kb_key_text"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/kb_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/kb_action_dismiss"
+                style="@style/KbTextButton"
+                android:text="@string/kb_dismiss" />
+
+            <TextView
+                android:id="@+id/kb_action_alt_mode"
+                style="@style/KbTextButton"
+                android:text="@string/kb_mode_direct" />
+
+            <TextView
+                android:id="@+id/kb_action_edit"
+                style="@style/KbTextButton"
+                android:text="@string/kb_edit" />
+
+            <TextView
+                android:id="@+id/kb_action_retry"
+                style="@style/KbTextButton"
+                android:text="@string/kb_retry" />
+
+            <TextView
+                android:id="@+id/kb_action_primary"
+                style="@style/KbTextButton.Primary"
+                android:text="@string/kb_insert" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/kb_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="4dp"
+        android:paddingBottom="2dp">
+
+        <ScrollView
+            android:id="@+id/kb_picker"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/kb_picker_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="8dp" />
+        </ScrollView>
+    </FrameLayout>
+</LinearLayout>

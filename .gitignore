@@ -1,14 +1,42 @@
-# Compiled class file
-*.class
+# Secrets
+.env
+*.env.local
+*.keystore
+*.jks
+keystore.properties
 
-# Log file
-*.log
+# Local databases (contain account emails and Google ids)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
 
-# BlueJ files
-*.ctxt
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+android/.kotlin/
+*.apk
+*.aab
+*.iml
+.idea/
+.externalNativeBuild/
+.cxx/
 
 # Package Files #
 *.jar
