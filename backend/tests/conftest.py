@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.config.settings import Settings
 from app.main import create_app
 
+GEMINI_URL = "https://gemini.test/v1beta/openai/chat/completions"
 DEEPSEEK_URL = "https://deepseek.test/chat/completions"
 OPENROUTER_URL = "https://openrouter.test/api/v1/chat/completions"
 
@@ -17,6 +18,10 @@ def make_settings(**overrides) -> Settings:
     values = dict(
         app_env="test",
         translation_providers=["deepseek"],
+        gemini_api_key="test-gemini-key",
+        gemini_base_url="https://gemini.test/v1beta/openai/",
+        gemini_model="gemini-3.5-flash-lite",
+        gemini_reasoning_effort="minimal",
         deepseek_api_key="test-deepseek-key",
         deepseek_base_url="https://deepseek.test",
         openrouter_api_key="test-openrouter-key",

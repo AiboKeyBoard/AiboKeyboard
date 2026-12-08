@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-ProviderName = Literal["deepseek", "openrouter", "mock"]
+ProviderName = Literal["gemini", "deepseek", "openrouter", "mock"]
 
 
 _DEFAULT_JWT_SECRET = "dev-only-jwt-secret-key-change-me-32b"
@@ -18,8 +18,14 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
 
     translation_providers: Annotated[list[ProviderName], NoDecode] = Field(
-        default_factory=lambda: ["deepseek", "openrouter"]
+        default_factory=lambda: ["gemini", "deepseek", "openrouter"]
     )
+
+    gemini_api_key: SecretStr | None = None
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # OpenAI-compat reasoning knob; empty disables the field. Prefer low latency for chat translation.
+    gemini_reasoning_effort: Literal["", "minimal", "low", "medium", "high"] = "minimal"
 
     deepseek_api_key: SecretStr | None = None
     deepseek_base_url: str = "https://api.deepseek.com"

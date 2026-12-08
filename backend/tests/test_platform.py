@@ -281,7 +281,7 @@ def test_production_requires_secure_database_and_secrets():
 
 
 def test_provider_list_parses_csv(monkeypatch):
-    monkeypatch.setenv("TRANSLATION_PROVIDERS", "OpenRouter, deepseek")
+    monkeypatch.setenv("TRANSLATION_PROVIDERS", "Gemini, OpenRouter, deepseek")
     from app.config.settings import Settings
 
-    assert Settings(_env_file=None).translation_providers == ["openrouter", "deepseek"]
+    assert Settings(_env_file=None).translation_providers == ["gemini", "openrouter", "deepseek"]

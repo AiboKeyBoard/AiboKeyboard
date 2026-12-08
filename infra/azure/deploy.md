@@ -46,7 +46,7 @@ Put at least:
 - `DATABASE-URL` — `postgresql+asyncpg://aibokey:<password>@<pg-fqdn>:5432/aibokey?sslmode=require`
 - `JWT-SECRET-KEY` — 32+ random bytes
 - `TOKEN-ENCRYPTION-KEY`
-- `DEEPSEEK-API-KEY` / `OPENROUTER-API-KEY`
+- `GEMINI-API-KEY` / `DEEPSEEK-API-KEY` / `OPENROUTER-API-KEY`
 - `GOOGLE-WEB-CLIENT-ID`
 - `GOOGLE-PLAY-SERVICE-ACCOUNT-JSON` (full JSON string)
 - `PUBSUB-VERIFICATION-AUDIENCE` / `PUBSUB-SERVICE-ACCOUNT-EMAIL` for RTDN

@@ -12,6 +12,7 @@ from app.providers.base import (
     TranslationProvider,
 )
 from app.providers.deepseek import build_deepseek
+from app.providers.gemini import build_gemini
 from app.providers.languages import Language
 from app.providers.mock import MockProvider
 from app.providers.openrouter import build_openrouter
@@ -90,7 +91,12 @@ def build_provider_chain(
     """Builds the chain. `semaphore`, when given, replaces each provider's own concurrency limit."""
     providers: list[TranslationProvider] = []
     for name in settings.translation_providers:
-        if name == "deepseek":
+        if name == "gemini":
+            if settings.gemini_api_key and settings.gemini_api_key.get_secret_value():
+                providers.append(build_gemini(settings, transport, semaphore))
+            else:
+                logger.warning("provider_skipped name=gemini reason=missing_api_key")
+        elif name == "deepseek":
             if settings.deepseek_api_key and settings.deepseek_api_key.get_secret_value():
                 providers.append(build_deepseek(settings, transport, semaphore))
             else:
